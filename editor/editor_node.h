@@ -206,6 +206,28 @@ public:
 		LAYOUT_DELETE,
 		LAYOUT_DEFAULT,
 
+		// Edit menu (Unity-style layout).
+		EDIT_DUPLICATE,
+		EDIT_DELETE,
+		EDIT_RENAME,
+
+		// Assets menu (Unity-style layout).
+		ASSETS_REFRESH,
+		ASSETS_OPEN_ASSET_STORE,
+
+		// GameObject menu (Unity-style layout).
+		GAMEOBJECT_CREATE_NODE_DIALOG,
+		GAMEOBJECT_INSTANTIATE_PREFAB,
+		GAMEOBJECT_MOVE_UP,
+		GAMEOBJECT_MOVE_DOWN,
+		GAMEOBJECT_CHANGE_PARENT,
+		GAMEOBJECT_MAKE_ROOT,
+		GAMEOBJECT_SAVE_AS_PREFAB,
+
+		// Component menu (Unity-style layout).
+		COMPONENT_NEW_SCRIPT,
+		COMPONENT_EXTEND_SCRIPT,
+
 		// Help menu.
 		HELP_SEARCH,
 		HELP_DOCS,
@@ -352,9 +374,14 @@ private:
 	MenuButton *main_menu_button = nullptr;
 	MenuBar *main_menu_bar = nullptr;
 
+	// Unity-style main menu bar: File, Edit, Assets, GameObject, Component, Window, Help.
+	// `project_menu` is shown as "Assets", `settings_menu` as "Window" and `debug_menu` as Window > Analysis.
 	PopupMenu *apple_menu = nullptr;
 	PopupMenu *file_menu = nullptr;
+	PopupMenu *edit_menu = nullptr;
 	PopupMenu *project_menu = nullptr;
+	PopupMenu *gameobject_menu = nullptr;
+	PopupMenu *component_menu = nullptr;
 	PopupMenu *debug_menu = nullptr;
 	PopupMenu *settings_menu = nullptr;
 	PopupMenu *help_menu = nullptr;
@@ -743,9 +770,15 @@ private:
 	Vector<PopupMenu *> main_menu_items;
 
 	void _build_file_menu(bool p_dark_mode);
+	void _build_edit_menu(bool p_dark_mode);
 	void _build_project_menu(bool p_dark_mode);
 	void _build_settings_menu(bool p_dark_mode);
 	void _build_help_menu(bool p_dark_mode);
+
+	// GameObject and Component menus list node types. They are built once from a table.
+	void _build_node_create_menu(PopupMenu *p_menu, const String &p_top);
+	void _node_create_menu_option(int p_id);
+	void _set_menu_item_icon(PopupMenu *p_menu, int p_id, const StringName &p_icon, bool p_dark_mode);
 
 	void _update_main_menu_type();
 	void _add_to_main_menu(const String &p_name, PopupMenu *p_menu);

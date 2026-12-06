@@ -1547,9 +1547,9 @@ void EditorAudioBuses::_bind_methods() {
 }
 
 EditorAudioBuses::EditorAudioBuses() {
-	set_name(TTRC("Audio"));
+	set_name(TTRC("Audio Mixer"));
 	set_icon_name("AudioStreamPlayer");
-	set_dock_shortcut(ED_SHORTCUT_AND_COMMAND("bottom_panels/toggle_audio_bottom_panel", TTRC("Toggle Audio Dock"), KeyModifierMask::ALT | Key::A));
+	set_dock_shortcut(ED_SHORTCUT_AND_COMMAND("bottom_panels/toggle_audio_bottom_panel", TTRC("Toggle Audio Mixer Window"), KeyModifierMask::ALT | Key::A));
 	set_default_slot(EditorDock::DOCK_SLOT_BOTTOM);
 	set_available_layouts(EditorDock::DOCK_LAYOUT_ALL);
 	set_custom_minimum_size(Vector2(150, 150) * EDSCALE);

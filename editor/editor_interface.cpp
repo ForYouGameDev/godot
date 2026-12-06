@@ -441,16 +441,49 @@ SubViewport *EditorInterface::get_editor_viewport_3d(int p_idx) const {
 	return Node3DEditor::get_singleton()->get_editor_viewport(p_idx)->get_viewport_node();
 }
 
+// Dock titles use Unity-style names in this build. This maps the original Godot titles to the
+// new ones so existing plugins calling get_dock_by_name() / set_main_screen_editor() keep working.
+static String _resolve_legacy_dock_name(const String &p_name) {
+	static const char *legacy_names[][2] = {
+		{ "2D", "Scene 2D" },
+		{ "3D", "Scene 3D" },
+		{ "Scene", "Hierarchy" },
+		{ "FileSystem", "Project" },
+		{ "Output", "Console" },
+		{ "Import", "Import Settings" },
+		{ "Signals", "Events" },
+		{ "Groups", "Tags" },
+		{ "History", "Undo History" },
+		{ "AnimationTree", "Animator" },
+		{ "Audio", "Audio Mixer" },
+		{ "Debugger", "Profiler" },
+	};
+	for (const auto &pair : legacy_names) {
+		if (p_name == pair[0]) {
+			return pair[1];
+		}
+	}
+	return p_name;
+}
+
 #ifndef DISABLE_DEPRECATED
 void EditorInterface::set_main_screen_editor(const String &p_name) {
-	EditorDock *dock = EditorNode::get_singleton()->get_editor_main_screen()->get_dock_by_name(p_name);
+	EditorMainScreen *main_screen = EditorNode::get_singleton()->get_editor_main_screen();
+	EditorDock *dock = main_screen->get_dock_by_name(p_name);
+	if (!dock) {
+		dock = main_screen->get_dock_by_name(_resolve_legacy_dock_name(p_name));
+	}
 	ERR_FAIL_NULL_MSG(dock, "The editor name '" + p_name + "' was not found.");
 	EditorDockManager::get_singleton()->force_focus_dock(dock);
 }
 #endif
 
 EditorDock *EditorInterface::get_dock_by_name(const String &p_name) {
-	return EditorDockManager::get_singleton()->get_dock_by_name(p_name);
+	EditorDock *dock = EditorDockManager::get_singleton()->get_dock_by_name(p_name);
+	if (!dock) {
+		dock = EditorDockManager::get_singleton()->get_dock_by_name(_resolve_legacy_dock_name(p_name));
+	}
+	return dock;
 }
 
 void EditorInterface::set_distraction_free_mode(bool p_enter) {

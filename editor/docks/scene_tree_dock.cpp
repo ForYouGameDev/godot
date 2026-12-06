@@ -722,7 +722,7 @@ void SceneTreeDock::_tool_selected(int p_tool, bool p_confirm_override) {
 				break;
 			}
 
-			EditorNode::get_singleton()->get_quick_open_dialog()->popup_dialog_for_instantiating_scenes(callable_mp(this, &SceneTreeDock::_quick_open));
+			EditorNode::get_singleton()->get_quick_open_dialog()->popup_dialog({ "PackedScene" }, callable_mp(this, &SceneTreeDock::_quick_open));
 		} break;
 		case TOOL_EXPAND_COLLAPSE: {
 			Tree *tree = scene_tree->get_scene_tree();
@@ -3185,6 +3185,54 @@ Node *SceneTreeDock::_do_create(Node *p_parent) {
 	Node *child = create_dialog->instantiate_selected<Node>();
 	ERR_FAIL_NULL_V(child, nullptr);
 
+	return _do_create_with_node(p_parent, child);
+}
+
+Node *SceneTreeDock::create_node_of_type(const String &p_type, const String &p_resource_type, const String &p_name, const String &p_resource_property) {
+	ERR_FAIL_COND_V_MSG(!ClassDB::class_exists(p_type), nullptr, vformat("Cannot create node: class '%s' does not exist.", p_type));
+	ERR_FAIL_COND_V_MSG(!ClassDB::is_parent_class(p_type, SNAME("Node")), nullptr, vformat("Cannot create node: class '%s' is not a Node.", p_type));
+	ERR_FAIL_COND_V_MSG(!ClassDB::can_instantiate(p_type), nullptr, vformat("Cannot create node: class '%s' cannot be instantiated.", p_type));
+
+	if (!profile_allow_editing) {
+		return nullptr;
+	}
+
+	// Same parent rules as the "Add Child Node" dialog: the first selected node, otherwise the scene root.
+	Node *parent = nullptr;
+	if (edited_scene) {
+		const HashMap<ObjectID, Object *> &selection = editor_selection->get_selection();
+		if (!selection.is_empty()) {
+			parent = ObjectDB::get_instance<Node>(selection.begin()->key);
+		}
+		if (!parent) {
+			parent = edited_scene;
+		}
+	} else {
+		parent = scene_root;
+	}
+	ERR_FAIL_NULL_V(parent, nullptr);
+
+	Node *child = Object::cast_to<Node>(ClassDB::instantiate(p_type));
+	ERR_FAIL_NULL_V(child, nullptr);
+
+	if (!p_resource_type.is_empty() && ClassDB::class_exists(p_resource_type) && ClassDB::can_instantiate(p_resource_type)) {
+		Ref<Resource> resource(Object::cast_to<Resource>(ClassDB::instantiate(p_resource_type)));
+		if (resource.is_valid()) {
+			child->set(p_resource_property, resource);
+		}
+	}
+
+	if (!p_name.is_empty()) {
+		child->set_name(p_name);
+	}
+
+	return _do_create_with_node(parent, child);
+}
+
+Node *SceneTreeDock::_do_create_with_node(Node *p_parent, Node *p_child) {
+	Node *child = p_child;
+	ERR_FAIL_NULL_V(child, nullptr);
+
 	String new_name = child->get_name();
 	if (new_name.is_empty()) {
 		new_name = child->get_class();
@@ -5249,9 +5297,10 @@ Dictionary SceneTreeDock::_get_context_data(const List<Node *> &p_selected_nodes
 }
 
 SceneTreeDock::SceneTreeDock(Node *p_scene_root, EditorSelection *p_editor_selection, EditorData &p_editor_data) {
-	set_name(TTRC("Scene"));
+	// Unity-style naming: the scene tree is shown as the "Hierarchy" window.
+	set_name(TTRC("Hierarchy"));
 	set_icon_name("PackedScene");
-	set_dock_shortcut(ED_SHORTCUT_AND_COMMAND("docks/open_scene", TTRC("Open Scene Dock")));
+	set_dock_shortcut(ED_SHORTCUT_AND_COMMAND("docks/open_scene", TTRC("Open Hierarchy Window")));
 	set_default_slot(EditorDock::DOCK_SLOT_LEFT_UR);
 
 	singleton = this;

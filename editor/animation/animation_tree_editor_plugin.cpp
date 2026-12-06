@@ -516,9 +516,9 @@ AnimationTreeEditor::AnimationTreeEditor() {
 	singleton = this;
 	AnimationNodeAnimation::get_editable_animation_list = get_animation_list;
 
-	set_name(TTRC("AnimationTree"));
+	set_name(TTRC("Animator"));
 	set_icon_name("AnimationTreeDock");
-	set_dock_shortcut(ED_SHORTCUT_AND_COMMAND("bottom_panels/toggle_animation_tree_bottom_panel", TTRC("Toggle AnimationTree Dock")));
+	set_dock_shortcut(ED_SHORTCUT_AND_COMMAND("bottom_panels/toggle_animation_tree_bottom_panel", TTRC("Toggle Animator Window")));
 	set_default_slot(EditorDock::DOCK_SLOT_BOTTOM);
 	set_available_layouts(EditorDock::DOCK_LAYOUT_HORIZONTAL | EditorDock::DOCK_LAYOUT_FLOATING);
 	set_global(false);

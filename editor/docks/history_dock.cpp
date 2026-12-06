@@ -236,10 +236,10 @@ void HistoryDock::_notification(int p_notification) {
 }
 
 HistoryDock::HistoryDock() {
-	set_name(TTRC("History"));
+	set_name(TTRC("Undo History"));
 	set_icon_name("History");
-	set_dock_shortcut(ED_SHORTCUT_AND_COMMAND("docks/open_history", TTRC("Open History Dock")));
-	set_default_slot(EditorDock::DOCK_SLOT_LEFT_BR);
+	set_dock_shortcut(ED_SHORTCUT_AND_COMMAND("docks/open_history", TTRC("Open Undo History Window")));
+	set_default_slot(EditorDock::DOCK_SLOT_LEFT_UR);
 
 	ur_manager = EditorUndoRedoManager::get_singleton();
 	ur_manager->connect("history_changed", callable_mp(this, &HistoryDock::on_history_changed));

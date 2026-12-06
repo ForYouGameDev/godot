@@ -715,45 +715,41 @@ void EditorNode::_emit_resource_counter_changed() {
 	emit_signal(SNAME("resource_counter_changed"));
 }
 
+// Sets the icon of the item with the given id. Items that do not exist in this menu (because of platform
+// ifdefs or because the item lives in another menu in the Unity-style layout) are skipped. This matters since
+// PopupMenu treats a negative index as "counting from the end", so passing -1 would change the wrong item.
+void EditorNode::_set_menu_item_icon(PopupMenu *p_menu, int p_id, const StringName &p_icon, bool p_dark_mode) {
+	if (!p_menu) {
+		return;
+	}
+	int idx = p_menu->get_item_index(p_id);
+	if (idx < 0) {
+		return;
+	}
+	p_menu->set_item_icon(idx, get_editor_theme_native_menu_icon(p_icon, menu_type == MENU_TYPE_GLOBAL, p_dark_mode));
+}
+
 void EditorNode::_update_system_menu_icons(bool p_dark_mode) {
-	file_menu->set_item_icon(file_menu->get_item_index(SCENE_NEW_SCENE), get_editor_theme_native_menu_icon(SNAME("CreateNewSceneFrom"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode));
-	file_menu->set_item_icon(file_menu->get_item_index(SCENE_OPEN_SCENE), get_editor_theme_native_menu_icon(SNAME("PackedScene"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode));
-	file_menu->set_item_icon(file_menu->get_item_index(SCENE_SAVE_SCENE), get_editor_theme_native_menu_icon(SNAME("Save"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode));
-	file_menu->set_item_icon(file_menu->get_item_index(SCENE_QUICK_OPEN), get_editor_theme_native_menu_icon(SNAME("Load"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode));
-	file_menu->set_item_icon(file_menu->get_item_index(SCENE_UNDO), get_editor_theme_native_menu_icon(SNAME("RotateLeft"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode));
-	file_menu->set_item_icon(file_menu->get_item_index(SCENE_CLOSE), get_editor_theme_native_menu_icon(SNAME("CloseScene"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode));
-#ifdef MACOS_ENABLED
-	if (menu_type != MENU_TYPE_GLOBAL) {
-		file_menu->set_item_icon(file_menu->get_item_index(SCENE_QUIT), get_editor_theme_native_menu_icon(SNAME("Close"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode));
-	}
-#else
-	file_menu->set_item_icon(file_menu->get_item_index(SCENE_QUIT), get_editor_theme_native_menu_icon(SNAME("Close"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode));
-#endif
+	_set_menu_item_icon(file_menu, SCENE_NEW_SCENE, SNAME("CreateNewSceneFrom"), p_dark_mode);
+	_set_menu_item_icon(file_menu, SCENE_OPEN_SCENE, SNAME("PackedScene"), p_dark_mode);
+	_set_menu_item_icon(file_menu, SCENE_SAVE_SCENE, SNAME("Save"), p_dark_mode);
+	_set_menu_item_icon(file_menu, SCENE_QUICK_OPEN, SNAME("Load"), p_dark_mode);
+	_set_menu_item_icon(file_menu, SCENE_CLOSE, SNAME("CloseScene"), p_dark_mode);
+	_set_menu_item_icon(file_menu, PROJECT_EXPORT, SNAME("ResourcePreloader"), p_dark_mode);
+	_set_menu_item_icon(file_menu, PROJECT_QUIT_TO_PROJECT_MANAGER, SNAME("Close"), p_dark_mode);
+	// SCENE_QUIT only exists in the File menu when it is not in the macOS "app" menu; the helper skips it otherwise.
+	_set_menu_item_icon(file_menu, SCENE_QUIT, SNAME("Close"), p_dark_mode);
 
-	project_menu->set_item_icon(project_menu->get_item_index(PROJECT_OPEN_SETTINGS), get_editor_theme_native_menu_icon(SNAME("ClassList"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode));
-	project_menu->set_item_icon(project_menu->get_item_index(PROJECT_EXPORT), get_editor_theme_native_menu_icon(SNAME("ResourcePreloader"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode));
-	project_menu->set_item_icon(project_menu->get_item_index(PROJECT_QUIT_TO_PROJECT_MANAGER), get_editor_theme_native_menu_icon(SNAME("Close"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode));
+	_set_menu_item_icon(edit_menu, SCENE_UNDO, SNAME("RotateLeft"), p_dark_mode);
+	_set_menu_item_icon(edit_menu, PROJECT_OPEN_SETTINGS, SNAME("ClassList"), p_dark_mode);
+	// EDITOR_OPEN_SETTINGS lives in the Edit menu, or in the macOS "app" menu when using the global menu.
+	_set_menu_item_icon(edit_menu, EDITOR_OPEN_SETTINGS, SNAME("Tools"), p_dark_mode);
+	_set_menu_item_icon(apple_menu, EDITOR_OPEN_SETTINGS, SNAME("Tools"), p_dark_mode);
 
-#ifdef MACOS_ENABLED
-	if (menu_type != MENU_TYPE_GLOBAL) {
-		settings_menu->set_item_icon(settings_menu->get_item_index(EDITOR_OPEN_SETTINGS), get_editor_theme_native_menu_icon(SNAME("Tools"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode));
-	} else {
-		apple_menu->set_item_icon(apple_menu->get_item_index(EDITOR_OPEN_SETTINGS), get_editor_theme_native_menu_icon(SNAME("Tools"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode));
-	}
-#else
-	settings_menu->set_item_icon(settings_menu->get_item_index(EDITOR_OPEN_SETTINGS), get_editor_theme_native_menu_icon(SNAME("Tools"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode));
-#endif
-
-	help_menu->set_item_icon(help_menu->get_item_index(HELP_SEARCH), get_editor_theme_native_menu_icon(SNAME("HelpSearch"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode));
-	help_menu->set_item_icon(help_menu->get_item_index(HELP_COPY_SYSTEM_INFO), get_editor_theme_native_menu_icon(SNAME("ActionCopy"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode));
-#ifdef MACOS_ENABLED
-	if (menu_type != MENU_TYPE_GLOBAL) {
-		help_menu->set_item_icon(help_menu->get_item_index(HELP_ABOUT), get_editor_theme_native_menu_icon(SNAME("Godot"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode));
-	}
-#else
-	help_menu->set_item_icon(help_menu->get_item_index(HELP_ABOUT), get_editor_theme_native_menu_icon(SNAME("Godot"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode));
-#endif
-	help_menu->set_item_icon(help_menu->get_item_index(HELP_SUPPORT_GODOT_DEVELOPMENT), get_editor_theme_native_menu_icon(SNAME("Heart"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode));
+	_set_menu_item_icon(help_menu, HELP_SEARCH, SNAME("HelpSearch"), p_dark_mode);
+	_set_menu_item_icon(help_menu, HELP_COPY_SYSTEM_INFO, SNAME("ActionCopy"), p_dark_mode);
+	_set_menu_item_icon(help_menu, HELP_ABOUT, SNAME("Godot"), p_dark_mode);
+	_set_menu_item_icon(help_menu, HELP_SUPPORT_GODOT_DEVELOPMENT, SNAME("Heart"), p_dark_mode);
 }
 
 void EditorNode::_update_theme(bool p_skip_creation) {
@@ -1073,13 +1069,22 @@ void EditorNode::_notification(int p_what) {
 
 		case NOTIFICATION_READY: {
 			// Store the default order of bottom docks. It can only be determined dynamically.
+			// Unity-style: the Project and Console windows come first, and the Project window is open.
+			const String project_key = FileSystemDock::get_singleton()->get_effective_layout_key();
+			const String console_key = log->get_effective_layout_key();
 			PackedStringArray bottom_docks;
 			bottom_docks.reserve_exact(bottom_panel->get_tab_count());
+			bottom_docks.append(project_key);
+			bottom_docks.append(console_key);
 			for (int i = 0; i < bottom_panel->get_tab_count(); i++) {
 				EditorDock *dock = Object::cast_to<EditorDock>(bottom_panel->get_tab_control(i));
-				bottom_docks.append(dock->get_effective_layout_key());
+				const String dock_key = dock->get_effective_layout_key();
+				if (dock_key != project_key && dock_key != console_key) {
+					bottom_docks.append(dock_key);
+				}
 			}
 			default_layout->set_value("docks", "dock_9", String(",").join(bottom_docks));
+			default_layout->set_value("docks", "dock_9_selected_tab_idx", 0);
 
 			RenderingServer::get_singleton()->viewport_set_disable_2d(get_scene_root()->get_viewport_rid(), true);
 			RenderingServer::get_singleton()->viewport_set_environment_mode(get_viewport()->get_viewport_rid(), RSE::VIEWPORT_ENVIRONMENT_DISABLED);
@@ -1740,8 +1745,8 @@ void EditorNode::_titlebar_resized() {
 
 void EditorNode::_update_undo_redo_allowed() {
 	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
-	file_menu->set_item_disabled(file_menu->get_item_index(SCENE_UNDO), !undo_redo->has_undo());
-	file_menu->set_item_disabled(file_menu->get_item_index(SCENE_REDO), !undo_redo->has_redo());
+	edit_menu->set_item_disabled(edit_menu->get_item_index(SCENE_UNDO), !undo_redo->has_undo());
+	edit_menu->set_item_disabled(edit_menu->get_item_index(SCENE_REDO), !undo_redo->has_redo());
 }
 
 void EditorNode::_node_renamed() {
@@ -3782,6 +3787,79 @@ void EditorNode::_menu_option_confirm(int p_option, bool p_confirmed) {
 			String path = editor_data.get_scene_path(scene_tabs->get_option_tab());
 			if (!path.is_empty()) {
 				FileSystemDock::get_singleton()->navigate_to_path(path);
+			}
+		} break;
+
+		case EDIT_DUPLICATE:
+		case EDIT_DELETE:
+		case EDIT_RENAME:
+		case GAMEOBJECT_CREATE_NODE_DIALOG:
+		case GAMEOBJECT_INSTANTIATE_PREFAB:
+		case GAMEOBJECT_MOVE_UP:
+		case GAMEOBJECT_MOVE_DOWN:
+		case GAMEOBJECT_CHANGE_PARENT:
+		case GAMEOBJECT_MAKE_ROOT:
+		case GAMEOBJECT_SAVE_AS_PREFAB:
+		case COMPONENT_NEW_SCRIPT:
+		case COMPONENT_EXTEND_SCRIPT: {
+			// These act on the node selected in the Hierarchy window (the Scene tree dock).
+			SceneTreeDock *scene_tree_dock = SceneTreeDock::get_singleton();
+			ERR_FAIL_NULL(scene_tree_dock);
+			switch (p_option) {
+				case EDIT_DUPLICATE: {
+					scene_tree_dock->duplicate_selected();
+				} break;
+				case EDIT_DELETE: {
+					scene_tree_dock->delete_selected();
+				} break;
+				case EDIT_RENAME: {
+					scene_tree_dock->rename_selected();
+				} break;
+				case GAMEOBJECT_CREATE_NODE_DIALOG: {
+					scene_tree_dock->open_create_node_dialog();
+				} break;
+				case GAMEOBJECT_INSTANTIATE_PREFAB: {
+					scene_tree_dock->open_instantiate_prefab_dialog();
+				} break;
+				case GAMEOBJECT_MOVE_UP: {
+					scene_tree_dock->move_selected_up();
+				} break;
+				case GAMEOBJECT_MOVE_DOWN: {
+					scene_tree_dock->move_selected_down();
+				} break;
+				case GAMEOBJECT_CHANGE_PARENT: {
+					scene_tree_dock->reparent_selected();
+				} break;
+				case GAMEOBJECT_MAKE_ROOT: {
+					scene_tree_dock->make_selected_scene_root();
+				} break;
+				case GAMEOBJECT_SAVE_AS_PREFAB: {
+					scene_tree_dock->save_selected_as_prefab();
+				} break;
+				case COMPONENT_NEW_SCRIPT: {
+					scene_tree_dock->attach_script_to_selected(false);
+				} break;
+				case COMPONENT_EXTEND_SCRIPT: {
+					scene_tree_dock->attach_script_to_selected(true);
+				} break;
+				default: {
+				} break;
+			}
+		} break;
+
+		case ASSETS_REFRESH: {
+			EditorFileSystem::get_singleton()->scan();
+		} break;
+
+		case ASSETS_OPEN_ASSET_STORE: {
+			EditorDock *asset_store = editor_dock_manager->get_dock_by_name("Asset Store");
+			if (!asset_store) {
+				asset_store = editor_dock_manager->get_dock_by_name(TTR("Asset Store"));
+			}
+			if (asset_store) {
+				editor_dock_manager->focus_dock(asset_store);
+			} else {
+				show_warning(TTR("The Asset Store is not available in this editor."));
 			}
 		} break;
 
@@ -8235,31 +8313,71 @@ void EditorNode::_build_file_menu(bool p_dark_mode) {
 	file_menu->add_shortcut(ED_GET_SHORTCUT("editor/quick_open_script"), SCENE_QUICK_OPEN_SCRIPT);
 	file_menu->add_separator();
 
-	if (!export_as_menu) {
-		export_as_menu = memnew(PopupMenu);
-		export_as_menu->add_shortcut(ED_GET_SHORTCUT("editor/export_as_mesh_library"), FILE_EXPORT_MESH_LIBRARY);
-		export_as_menu->connect("index_pressed", callable_mp(this, &EditorNode::_export_as_menu_option));
-	}
-	file_menu->add_submenu_node_item(TTRC("Export As..."), export_as_menu, SCENE_EXPORT_AS);
-	file_menu->add_separator();
-
-	file_menu->add_icon_shortcut(get_editor_theme_native_menu_icon(SNAME("RotateLeft"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode), ED_GET_SHORTCUT("ui_undo"), SCENE_UNDO, false, true);
-	file_menu->add_shortcut(ED_GET_SHORTCUT("ui_redo"), SCENE_REDO, false, true);
-	file_menu->add_separator();
-
+	// Undo/Redo and "Export As" are in the Edit and Assets menus (Unity-style layout).
 	file_menu->add_shortcut(ED_GET_SHORTCUT("editor/reload_saved_scene"), SCENE_RELOAD_SAVED_SCENE);
 	file_menu->add_icon_shortcut(get_editor_theme_native_menu_icon(SNAME("CloseScene"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode), ED_GET_SHORTCUT("editor/close_scene"), SCENE_CLOSE);
 	file_menu->add_shortcut(ED_GET_SHORTCUT("editor/close_all_scenes"), SCENE_CLOSE_ALL);
+	file_menu->add_separator();
+
+	// Build and project entries (moved here from the old "Project" menu).
+	file_menu->add_icon_shortcut(get_editor_theme_native_menu_icon(SNAME("ResourcePreloader"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode), ED_GET_SHORTCUT("editor/export"), PROJECT_EXPORT);
+	file_menu->set_item_text(-1, TTRC("Build Settings..."));
+	file_menu->add_item(TTRC("Setup Android Build..."), PROJECT_SETUP_ANDROID_BUILD);
+#ifdef WEB_ENABLED
+	file_menu->add_icon_shortcut(get_editor_theme_native_menu_icon(SNAME("Download"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode), ED_GET_SHORTCUT("editor/download_project_source"), PROJECT_DOWNLOAD_SOURCE);
+#endif
+	file_menu->add_separator();
+
+	file_menu->add_shortcut(ED_GET_SHORTCUT("editor/reload_current_project"), PROJECT_RELOAD_CURRENT_PROJECT);
+	file_menu->set_item_text(-1, TTRC("Reload Project"));
+	file_menu->add_icon_shortcut(get_editor_theme_native_menu_icon(SNAME("Close"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode), ED_GET_SHORTCUT("editor/quit_to_project_list"), PROJECT_QUIT_TO_PROJECT_MANAGER, true);
+	file_menu->set_item_text(-1, TTRC("Open Project..."));
 #ifdef MACOS_ENABLED
 	if (menu_type != MENU_TYPE_GLOBAL) {
 		// On macOS "Quit" option is in the "app" menu.
 		file_menu->add_separator();
 		file_menu->add_icon_shortcut(get_editor_theme_native_menu_icon(SNAME("Close"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode), ED_GET_SHORTCUT("editor/file_quit"), SCENE_QUIT, true);
+		file_menu->set_item_text(-1, TTRC("Exit"));
 	}
 #else
 	file_menu->add_separator();
 	file_menu->add_icon_shortcut(get_editor_theme_native_menu_icon(SNAME("Close"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode), ED_GET_SHORTCUT("editor/file_quit"), SCENE_QUIT, true);
+	file_menu->set_item_text(-1, TTRC("Exit"));
 #endif
+}
+
+void EditorNode::_build_edit_menu(bool p_dark_mode) {
+	if (!edit_menu) {
+		return;
+	}
+	edit_menu->clear(false);
+
+	edit_menu->add_icon_shortcut(get_editor_theme_native_menu_icon(SNAME("RotateLeft"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode), ED_GET_SHORTCUT("ui_undo"), SCENE_UNDO, false, true);
+	edit_menu->add_shortcut(ED_GET_SHORTCUT("ui_redo"), SCENE_REDO, false, true);
+	edit_menu->add_separator();
+
+	// These act on the node selected in the Hierarchy window.
+	edit_menu->add_item(TTRC("Duplicate"), EDIT_DUPLICATE);
+	edit_menu->add_item(TTRC("Delete"), EDIT_DELETE);
+	edit_menu->add_item(TTRC("Rename"), EDIT_RENAME);
+	edit_menu->add_separator();
+
+	edit_menu->add_shortcut(ED_GET_SHORTCUT("editor/find_in_files"), PROJECT_FIND_IN_FILES);
+	edit_menu->add_shortcut(ED_GET_SHORTCUT("editor/replace_in_files"), PROJECT_REPLACE_IN_FILES);
+	edit_menu->add_separator();
+
+	edit_menu->add_icon_shortcut(get_editor_theme_native_menu_icon(SNAME("ClassList"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode), ED_GET_SHORTCUT("editor/project_settings"), PROJECT_OPEN_SETTINGS);
+#ifdef MACOS_ENABLED
+	if (menu_type != MENU_TYPE_GLOBAL) {
+		// On macOS "Preferences" is in the "app" menu when using the global menu.
+		edit_menu->add_icon_shortcut(get_editor_theme_native_menu_icon(SNAME("Tools"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode), ED_GET_SHORTCUT("editor/editor_settings"), EDITOR_OPEN_SETTINGS);
+		edit_menu->set_item_text(-1, TTRC("Preferences..."));
+	}
+#else
+	edit_menu->add_icon_shortcut(get_editor_theme_native_menu_icon(SNAME("Tools"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode), ED_GET_SHORTCUT("editor/editor_settings"), EDITOR_OPEN_SETTINGS);
+	edit_menu->set_item_text(-1, TTRC("Preferences..."));
+#endif
+	edit_menu->add_shortcut(ED_GET_SHORTCUT("editor/command_palette"), EDITOR_COMMAND_PALETTE);
 }
 
 void EditorNode::_build_project_menu(bool p_dark_mode) {
@@ -8268,9 +8386,25 @@ void EditorNode::_build_project_menu(bool p_dark_mode) {
 	}
 	project_menu->clear(false);
 
-	project_menu->add_icon_shortcut(get_editor_theme_native_menu_icon(SNAME("ClassList"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode), ED_GET_SHORTCUT("editor/project_settings"), PROJECT_OPEN_SETTINGS);
-	project_menu->add_shortcut(ED_GET_SHORTCUT("editor/find_in_files"), PROJECT_FIND_IN_FILES);
-	project_menu->add_shortcut(ED_GET_SHORTCUT("editor/replace_in_files"), PROJECT_REPLACE_IN_FILES);
+	// This is the "Assets" menu in the Unity-style layout.
+	project_menu->add_item(TTRC("Refresh"), ASSETS_REFRESH);
+	project_menu->set_item_tooltip(-1, TTRC("Rescans the project folder for new, changed and removed assets."));
+	project_menu->add_item(TTRC("Open Asset Store"), ASSETS_OPEN_ASSET_STORE);
+	project_menu->add_separator();
+
+	if (!export_as_menu) {
+		export_as_menu = memnew(PopupMenu);
+		export_as_menu->add_shortcut(ED_GET_SHORTCUT("editor/export_as_mesh_library"), FILE_EXPORT_MESH_LIBRARY);
+		export_as_menu->connect("index_pressed", callable_mp(this, &EditorNode::_export_as_menu_option));
+	}
+	project_menu->add_submenu_node_item(TTRC("Export As..."), export_as_menu, SCENE_EXPORT_AS);
+#ifndef WEB_ENABLED
+	// In Web editor "Download Project Source" option is used instead
+	project_menu->add_item(TTRC("Export Package (ZIP)..."), PROJECT_PACK_AS_ZIP);
+#endif
+#ifndef ANDROID_ENABLED
+	project_menu->add_item(TTRC("Show in Explorer (User Data Folder)"), PROJECT_OPEN_USER_DATA_FOLDER);
+#endif
 	project_menu->add_separator();
 
 	project_menu->add_item(TTRC("Version Control"), PROJECT_VERSION_CONTROL);
@@ -8283,16 +8417,6 @@ void EditorNode::_build_project_menu(bool p_dark_mode) {
 	project_menu->set_item_submenu_node(project_menu->get_item_index(PROJECT_VERSION_CONTROL), vcs_actions_menu);
 
 	project_menu->add_separator();
-	project_menu->add_icon_shortcut(get_editor_theme_native_menu_icon(SNAME("ResourcePreloader"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode), ED_GET_SHORTCUT("editor/export"), PROJECT_EXPORT);
-#ifndef WEB_ENABLED
-	// In Web editor "Download Project Source" option is used instead
-	project_menu->add_item(TTRC("Pack Project as ZIP..."), PROJECT_PACK_AS_ZIP);
-#endif
-	project_menu->add_item(TTRC("Setup Android Build..."), PROJECT_SETUP_ANDROID_BUILD);
-#ifndef ANDROID_ENABLED
-	project_menu->add_item(TTRC("Open User Data Folder"), PROJECT_OPEN_USER_DATA_FOLDER);
-#endif
-	project_menu->add_separator();
 
 	if (!tool_menu) {
 		tool_menu = memnew(PopupMenu);
@@ -8303,13 +8427,6 @@ void EditorNode::_build_project_menu(bool p_dark_mode) {
 		tool_menu->add_shortcut(ED_GET_SHORTCUT("editor/clear_project_cache"), TOOLS_CLEAR_PROJECT_CACHE);
 	}
 	project_menu->add_submenu_node_item(TTRC("Tools"), tool_menu);
-
-	project_menu->add_separator();
-#ifdef WEB_ENABLED
-	project_menu->add_icon_shortcut(get_editor_theme_native_menu_icon(SNAME("Download"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode), ED_GET_SHORTCUT("editor/download_project_source"), PROJECT_DOWNLOAD_SOURCE);
-#endif
-	project_menu->add_shortcut(ED_GET_SHORTCUT("editor/reload_current_project"), PROJECT_RELOAD_CURRENT_PROJECT);
-	project_menu->add_icon_shortcut(get_editor_theme_native_menu_icon(SNAME("Close"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode), ED_GET_SHORTCUT("editor/quit_to_project_list"), PROJECT_QUIT_TO_PROJECT_MANAGER, true);
 }
 
 void EditorNode::_build_settings_menu(bool p_dark_mode) {
@@ -8318,30 +8435,25 @@ void EditorNode::_build_settings_menu(bool p_dark_mode) {
 	}
 	settings_menu->clear(false);
 
-#ifdef MACOS_ENABLED
-	if (menu_type != MENU_TYPE_GLOBAL) {
-		// On macOS "Settings" option is in the "app" menu.
-		settings_menu->add_icon_shortcut(get_editor_theme_native_menu_icon(SNAME("Tools"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode), ED_GET_SHORTCUT("editor/editor_settings"), EDITOR_OPEN_SETTINGS);
-	}
-#else
-	settings_menu->add_icon_shortcut(get_editor_theme_native_menu_icon(SNAME("Tools"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode), ED_GET_SHORTCUT("editor/editor_settings"), EDITOR_OPEN_SETTINGS);
-#endif
-	settings_menu->add_shortcut(ED_GET_SHORTCUT("editor/command_palette"), EDITOR_COMMAND_PALETTE);
-	settings_menu->add_separator();
-
-	settings_menu->add_submenu_node_item(TTRC("Editor Docks"), editor_dock_manager->get_docks_menu());
+	// This is the "Window" menu in the Unity-style layout. Preferences and the Command Palette are in "Edit".
+	// "General" lists every window (Hierarchy, Project, Inspector, Console, ...).
+	settings_menu->add_submenu_node_item(TTRC("General"), editor_dock_manager->get_docks_menu());
 
 	if (!editor_layouts) {
 		editor_layouts = memnew(PopupMenu);
 		editor_layouts->connect(SceneStringName(id_pressed), callable_mp(this, &EditorNode::_layout_menu_option));
 	}
-	settings_menu->add_submenu_node_item(TTRC("Editor Layout"), editor_layouts);
+	settings_menu->add_submenu_node_item(TTRC("Layouts"), editor_layouts);
+
+	// The debugger options (profiler, visible collision shapes, ...) are filled in by DebuggerEditorPlugin.
+	settings_menu->add_submenu_node_item(TTRC("Analysis"), debug_menu);
 	settings_menu->add_separator();
 
 	settings_menu->add_shortcut(ED_GET_SHORTCUT("editor/take_screenshot"), EDITOR_TAKE_SCREENSHOT);
 	settings_menu->set_item_tooltip(-1, TTRC("Screenshots are stored in the user data folder (\"user://\")."));
 
 	settings_menu->add_shortcut(ED_GET_SHORTCUT("editor/fullscreen_mode"), EDITOR_TOGGLE_FULLSCREEN);
+	settings_menu->set_item_text(-1, TTRC("Maximize Editor (Fullscreen)"));
 	settings_menu->add_separator();
 
 #ifndef ANDROID_ENABLED
@@ -8357,7 +8469,7 @@ void EditorNode::_build_settings_menu(bool p_dark_mode) {
 #endif
 
 	settings_menu->add_item(TTRC("Manage Editor Features..."), EDITOR_MANAGE_FEATURE_PROFILES);
-	settings_menu->add_item(TTRC("Manage Export Templates..."), EDITOR_MANAGE_EXPORT_TEMPLATES);
+	settings_menu->add_item(TTRC("Package Manager (Export Templates)..."), EDITOR_MANAGE_EXPORT_TEMPLATES);
 #if !defined(ANDROID_ENABLED) && !defined(WEB_ENABLED)
 	settings_menu->add_item(TTRC("Configure FBX Importer..."), EDITOR_CONFIGURE_FBX_IMPORTER);
 #endif
@@ -8378,8 +8490,11 @@ void EditorNode::_build_help_menu(bool p_dark_mode) {
 	help_menu->add_icon_shortcut(get_editor_theme_native_menu_icon(SNAME("HelpSearch"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode), ED_GET_SHORTCUT("editor/editor_help"), HELP_SEARCH);
 	help_menu->add_separator();
 	help_menu->add_shortcut(ED_GET_SHORTCUT("editor/online_docs"), HELP_DOCS);
+	help_menu->set_item_text(-1, TTRC("Manual & Scripting Reference"));
 	help_menu->add_shortcut(ED_GET_SHORTCUT("editor/forum"), HELP_FORUM);
+	help_menu->set_item_text(-1, TTRC("Forum"));
 	help_menu->add_shortcut(ED_GET_SHORTCUT("editor/community"), HELP_COMMUNITY);
+	help_menu->set_item_text(-1, TTRC("Community Answers"));
 	help_menu->add_separator();
 	help_menu->add_icon_shortcut(get_editor_theme_native_menu_icon(SNAME("ActionCopy"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode), ED_GET_SHORTCUT("editor/copy_system_info"), HELP_COPY_SYSTEM_INFO);
 	help_menu->set_item_tooltip(-1, TTRC("Copies the system info as a single-line text into the clipboard."));
@@ -8396,6 +8511,236 @@ void EditorNode::_build_help_menu(bool p_dark_mode) {
 	help_menu->add_icon_shortcut(get_editor_theme_native_menu_icon(SNAME("Godot"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode), ED_GET_SHORTCUT("editor/about"), HELP_ABOUT);
 #endif
 	help_menu->add_icon_shortcut(get_editor_theme_native_menu_icon(SNAME("Heart"), menu_type == MENU_TYPE_GLOBAL, p_dark_mode), ED_GET_SHORTCUT("editor/support_development"), HELP_SUPPORT_GODOT_DEVELOPMENT);
+}
+
+namespace {
+
+// Entries of the GameObject and Component menus (Unity-style layout). Each entry creates one node.
+// `resource` (optional) is a Resource class that is instantiated and assigned to `property` of the new node,
+// e.g. a BoxMesh assigned to "mesh" for the Cube primitive. `name` (optional) overrides the node name.
+// Entries whose node class is missing in this build (disabled modules) are not shown.
+struct NodeCreateEntry {
+	const char *top;
+	const char *sub; // Empty: directly in the top menu.
+	const char *label;
+	const char *type;
+	const char *resource;
+	const char *property;
+	const char *name;
+};
+
+constexpr int NODE_CREATE_ID_BASE = 1000;
+
+const NodeCreateEntry node_create_entries[] = {
+	// ---- GameObject ----
+	{ "GameObject", "", "Create Empty", "Node3D", "", "", "GameObject" },
+	{ "GameObject", "", "Create Empty (2D)", "Node2D", "", "", "GameObject" },
+	{ "GameObject", "", "Camera", "Camera3D", "", "", "Camera" },
+
+	{ "GameObject", "3D Object", "Cube", "MeshInstance3D", "BoxMesh", "mesh", "Cube" },
+	{ "GameObject", "3D Object", "Sphere", "MeshInstance3D", "SphereMesh", "mesh", "Sphere" },
+	{ "GameObject", "3D Object", "Capsule", "MeshInstance3D", "CapsuleMesh", "mesh", "Capsule" },
+	{ "GameObject", "3D Object", "Cylinder", "MeshInstance3D", "CylinderMesh", "mesh", "Cylinder" },
+	{ "GameObject", "3D Object", "Plane", "MeshInstance3D", "PlaneMesh", "mesh", "Plane" },
+	{ "GameObject", "3D Object", "Quad", "MeshInstance3D", "QuadMesh", "mesh", "Quad" },
+	{ "GameObject", "3D Object", "Torus", "MeshInstance3D", "TorusMesh", "mesh", "Torus" },
+	{ "GameObject", "3D Object", "Prism", "MeshInstance3D", "PrismMesh", "mesh", "Prism" },
+	{ "GameObject", "3D Object", "Text (3D)", "Label3D", "", "", "Text" },
+	{ "GameObject", "3D Object", "Sprite (3D)", "Sprite3D", "", "", "Sprite" },
+
+	{ "GameObject", "2D Object", "Sprite", "Sprite2D", "", "", "Sprite" },
+	{ "GameObject", "2D Object", "Animated Sprite", "AnimatedSprite2D", "", "", "Animated Sprite" },
+	{ "GameObject", "2D Object", "Tilemap Layer", "TileMapLayer", "", "", "Tilemap" },
+	{ "GameObject", "2D Object", "Polygon", "Polygon2D", "", "", "Polygon" },
+	{ "GameObject", "2D Object", "Line", "Line2D", "", "", "Line" },
+	{ "GameObject", "2D Object", "Camera 2D", "Camera2D", "", "", "Camera 2D" },
+
+	{ "GameObject", "Effects", "Particle System (GPU, 3D)", "GPUParticles3D", "", "", "Particle System" },
+	{ "GameObject", "Effects", "Particle System (CPU, 3D)", "CPUParticles3D", "", "", "Particle System" },
+	{ "GameObject", "Effects", "Particle System (GPU, 2D)", "GPUParticles2D", "", "", "Particle System" },
+	{ "GameObject", "Effects", "Particle System (CPU, 2D)", "CPUParticles2D", "", "", "Particle System" },
+	{ "GameObject", "Effects", "Fog Volume", "FogVolume", "", "", "Fog Volume" },
+	{ "GameObject", "Effects", "Decal Projector", "Decal", "", "", "Decal" },
+
+	{ "GameObject", "Light", "Directional Light", "DirectionalLight3D", "", "", "Directional Light" },
+	{ "GameObject", "Light", "Point Light", "OmniLight3D", "", "", "Point Light" },
+	{ "GameObject", "Light", "Spotlight", "SpotLight3D", "", "", "Spotlight" },
+	{ "GameObject", "Light", "Reflection Probe", "ReflectionProbe", "", "", "Reflection Probe" },
+	{ "GameObject", "Light", "Light Probe", "LightmapProbe", "", "", "Light Probe" },
+	{ "GameObject", "Light", "Global Illumination (VoxelGI)", "VoxelGI", "", "", "Global Illumination" },
+	{ "GameObject", "Light", "Lightmap Baker", "LightmapGI", "", "", "Lightmap Baker" },
+	{ "GameObject", "Light", "Point Light 2D", "PointLight2D", "", "", "Point Light 2D" },
+	{ "GameObject", "Light", "Directional Light 2D", "DirectionalLight2D", "", "", "Directional Light 2D" },
+
+	{ "GameObject", "Audio", "Audio Source (3D)", "AudioStreamPlayer3D", "", "", "Audio Source" },
+	{ "GameObject", "Audio", "Audio Source (Global)", "AudioStreamPlayer", "", "", "Audio Source" },
+	{ "GameObject", "Audio", "Audio Source (2D)", "AudioStreamPlayer2D", "", "", "Audio Source" },
+	{ "GameObject", "Audio", "Audio Listener (3D)", "AudioListener3D", "", "", "Audio Listener" },
+	{ "GameObject", "Audio", "Audio Listener (2D)", "AudioListener2D", "", "", "Audio Listener" },
+
+	{ "GameObject", "Video", "Video Player", "VideoStreamPlayer", "", "", "Video Player" },
+
+	{ "GameObject", "UI", "Canvas", "CanvasLayer", "", "", "Canvas" },
+	{ "GameObject", "UI", "Panel", "Panel", "", "", "Panel" },
+	{ "GameObject", "UI", "Text", "Label", "", "", "Text" },
+	{ "GameObject", "UI", "Button", "Button", "", "", "Button" },
+	{ "GameObject", "UI", "Toggle", "CheckBox", "", "", "Toggle" },
+	{ "GameObject", "UI", "Slider", "HSlider", "", "", "Slider" },
+	{ "GameObject", "UI", "Scrollbar", "HScrollBar", "", "", "Scrollbar" },
+	{ "GameObject", "UI", "Image", "TextureRect", "", "", "Image" },
+	{ "GameObject", "UI", "Input Field", "LineEdit", "", "", "Input Field" },
+	{ "GameObject", "UI", "Text Area", "TextEdit", "", "", "Text Area" },
+	{ "GameObject", "UI", "Dropdown", "OptionButton", "", "", "Dropdown" },
+	{ "GameObject", "UI", "Progress Bar", "ProgressBar", "", "", "Progress Bar" },
+	{ "GameObject", "UI", "Scroll View", "ScrollContainer", "", "", "Scroll View" },
+	{ "GameObject", "UI", "Tab View", "TabContainer", "", "", "Tab View" },
+	{ "GameObject", "UI", "List", "ItemList", "", "", "List" },
+	{ "GameObject", "UI", "Tree View", "Tree", "", "", "Tree View" },
+	{ "GameObject", "UI", "Color Picker", "ColorPickerButton", "", "", "Color Picker" },
+
+	// ---- Component ----
+	{ "Component", "Mesh", "Mesh Renderer", "MeshInstance3D", "", "", "" },
+	{ "Component", "Mesh", "Multi Mesh Renderer", "MultiMeshInstance3D", "", "", "" },
+	{ "Component", "Mesh", "Skeleton", "Skeleton3D", "", "", "" },
+
+	{ "Component", "Rendering", "Camera", "Camera3D", "", "", "" },
+	{ "Component", "Rendering", "Camera 2D", "Camera2D", "", "", "" },
+	{ "Component", "Rendering", "Sprite Renderer (2D)", "Sprite2D", "", "", "" },
+	{ "Component", "Rendering", "Sprite Renderer (3D)", "Sprite3D", "", "", "" },
+	{ "Component", "Rendering", "Animated Sprite Renderer", "AnimatedSprite2D", "", "", "" },
+	{ "Component", "Rendering", "World Environment", "WorldEnvironment", "", "", "" },
+	{ "Component", "Rendering", "Visibility Notifier (3D)", "VisibleOnScreenNotifier3D", "", "", "" },
+	{ "Component", "Rendering", "Visibility Notifier (2D)", "VisibleOnScreenNotifier2D", "", "", "" },
+	{ "Component", "Rendering", "Occluder", "OccluderInstance3D", "", "", "" },
+	{ "Component", "Rendering", "Canvas", "CanvasLayer", "", "", "" },
+
+	{ "Component", "Physics", "Rigidbody", "RigidBody3D", "", "", "" },
+	{ "Component", "Physics", "Static Body", "StaticBody3D", "", "", "" },
+	{ "Component", "Physics", "Character Controller", "CharacterBody3D", "", "", "" },
+	{ "Component", "Physics", "Trigger Zone (Area)", "Area3D", "", "", "" },
+	{ "Component", "Physics", "Box Collider", "CollisionShape3D", "BoxShape3D", "shape", "" },
+	{ "Component", "Physics", "Sphere Collider", "CollisionShape3D", "SphereShape3D", "shape", "" },
+	{ "Component", "Physics", "Capsule Collider", "CollisionShape3D", "CapsuleShape3D", "shape", "" },
+	{ "Component", "Physics", "Cylinder Collider", "CollisionShape3D", "CylinderShape3D", "shape", "" },
+	{ "Component", "Physics", "Mesh Collider", "CollisionShape3D", "ConcavePolygonShape3D", "shape", "" },
+	{ "Component", "Physics", "Hinge Joint", "HingeJoint3D", "", "", "" },
+	{ "Component", "Physics", "Configurable Joint", "Generic6DOFJoint3D", "", "", "" },
+	{ "Component", "Physics", "Raycast", "RayCast3D", "", "", "" },
+	{ "Component", "Physics", "Wheel Vehicle", "VehicleBody3D", "", "", "" },
+	{ "Component", "Physics", "Soft Body (Cloth)", "SoftBody3D", "", "", "" },
+
+	{ "Component", "Physics 2D", "Rigidbody 2D", "RigidBody2D", "", "", "" },
+	{ "Component", "Physics 2D", "Static Body 2D", "StaticBody2D", "", "", "" },
+	{ "Component", "Physics 2D", "Character Controller 2D", "CharacterBody2D", "", "", "" },
+	{ "Component", "Physics 2D", "Trigger Zone 2D (Area)", "Area2D", "", "", "" },
+	{ "Component", "Physics 2D", "Box Collider 2D", "CollisionShape2D", "RectangleShape2D", "shape", "" },
+	{ "Component", "Physics 2D", "Circle Collider 2D", "CollisionShape2D", "CircleShape2D", "shape", "" },
+	{ "Component", "Physics 2D", "Capsule Collider 2D", "CollisionShape2D", "CapsuleShape2D", "shape", "" },
+	{ "Component", "Physics 2D", "Polygon Collider 2D", "CollisionPolygon2D", "", "", "" },
+	{ "Component", "Physics 2D", "Hinge Joint 2D", "PinJoint2D", "", "", "" },
+	{ "Component", "Physics 2D", "Raycast 2D", "RayCast2D", "", "", "" },
+
+	{ "Component", "Navigation", "NavMesh Surface (3D)", "NavigationRegion3D", "", "", "" },
+	{ "Component", "Navigation", "NavMesh Agent (3D)", "NavigationAgent3D", "", "", "" },
+	{ "Component", "Navigation", "NavMesh Obstacle (3D)", "NavigationObstacle3D", "", "", "" },
+	{ "Component", "Navigation", "Off Mesh Link (3D)", "NavigationLink3D", "", "", "" },
+	{ "Component", "Navigation", "NavMesh Surface (2D)", "NavigationRegion2D", "", "", "" },
+	{ "Component", "Navigation", "NavMesh Agent (2D)", "NavigationAgent2D", "", "", "" },
+	{ "Component", "Navigation", "NavMesh Obstacle (2D)", "NavigationObstacle2D", "", "", "" },
+	{ "Component", "Navigation", "Off Mesh Link (2D)", "NavigationLink2D", "", "", "" },
+
+	{ "Component", "Audio", "Audio Source (3D)", "AudioStreamPlayer3D", "", "", "" },
+	{ "Component", "Audio", "Audio Source (Global)", "AudioStreamPlayer", "", "", "" },
+	{ "Component", "Audio", "Audio Source (2D)", "AudioStreamPlayer2D", "", "", "" },
+	{ "Component", "Audio", "Audio Listener (3D)", "AudioListener3D", "", "", "" },
+	{ "Component", "Audio", "Audio Listener (2D)", "AudioListener2D", "", "", "" },
+
+	{ "Component", "Animation", "Animator", "AnimationPlayer", "", "", "" },
+	{ "Component", "Animation", "Animator Controller", "AnimationTree", "", "", "" },
+
+	{ "Component", "Miscellaneous", "Timer", "Timer", "", "", "" },
+	{ "Component", "Miscellaneous", "Empty Node", "Node", "", "", "" },
+	{ "Component", "Miscellaneous", "Marker (3D)", "Marker3D", "", "", "" },
+	{ "Component", "Miscellaneous", "Marker (2D)", "Marker2D", "", "", "" },
+	{ "Component", "Miscellaneous", "Path (3D)", "Path3D", "", "", "" },
+	{ "Component", "Miscellaneous", "Path Follower (3D)", "PathFollow3D", "", "", "" },
+};
+
+constexpr int NODE_CREATE_ENTRY_COUNT = sizeof(node_create_entries) / sizeof(node_create_entries[0]);
+
+} // namespace
+
+void EditorNode::_build_node_create_menu(PopupMenu *p_menu, const String &p_top) {
+	ERR_FAIL_NULL(p_menu);
+
+	// Direct items first.
+	for (int i = 0; i < NODE_CREATE_ENTRY_COUNT; i++) {
+		const NodeCreateEntry &entry = node_create_entries[i];
+		if (p_top != entry.top || entry.sub[0] != '\0' || !ClassDB::class_exists(entry.type)) {
+			continue;
+		}
+		p_menu->add_item(String(entry.label), NODE_CREATE_ID_BASE + i);
+	}
+
+	if (p_top == "GameObject") {
+		p_menu->add_item(TTRC("Create Node..."), GAMEOBJECT_CREATE_NODE_DIALOG);
+		p_menu->add_item(TTRC("Instantiate Prefab..."), GAMEOBJECT_INSTANTIATE_PREFAB);
+	}
+
+	if (p_menu->get_item_count() > 0) {
+		p_menu->add_separator();
+	}
+
+	// Submenus, in the order their first entry appears in the table.
+	HashMap<String, PopupMenu *> submenus;
+	for (int i = 0; i < NODE_CREATE_ENTRY_COUNT; i++) {
+		const NodeCreateEntry &entry = node_create_entries[i];
+		if (p_top != entry.top || entry.sub[0] == '\0' || !ClassDB::class_exists(entry.type)) {
+			continue;
+		}
+		const String sub_name = entry.sub;
+		PopupMenu *submenu = nullptr;
+		HashMap<String, PopupMenu *>::Iterator found = submenus.find(sub_name);
+		if (found) {
+			submenu = found->value;
+		} else {
+			submenu = memnew(PopupMenu);
+			submenu->connect(SceneStringName(id_pressed), callable_mp(this, &EditorNode::_node_create_menu_option));
+			p_menu->add_submenu_node_item(sub_name, submenu);
+			submenus.insert(sub_name, submenu);
+		}
+		submenu->add_item(String(entry.label), NODE_CREATE_ID_BASE + i);
+	}
+
+	if (p_top == "GameObject") {
+		p_menu->add_separator();
+		p_menu->add_item(TTRC("Move Up"), GAMEOBJECT_MOVE_UP);
+		p_menu->add_item(TTRC("Move Down"), GAMEOBJECT_MOVE_DOWN);
+		p_menu->add_item(TTRC("Change Parent..."), GAMEOBJECT_CHANGE_PARENT);
+		p_menu->add_item(TTRC("Make Scene Root"), GAMEOBJECT_MAKE_ROOT);
+		p_menu->add_item(TTRC("Save Branch as Prefab..."), GAMEOBJECT_SAVE_AS_PREFAB);
+	} else if (p_top == "Component") {
+		p_menu->add_separator();
+		p_menu->add_item(TTRC("New Script..."), COMPONENT_NEW_SCRIPT);
+		p_menu->add_item(TTRC("Extend Script..."), COMPONENT_EXTEND_SCRIPT);
+	}
+}
+
+// Handles ids from the GameObject and Component menus. Ids below NODE_CREATE_ID_BASE are regular menu options.
+void EditorNode::_node_create_menu_option(int p_id) {
+	if (p_id < NODE_CREATE_ID_BASE) {
+		_menu_option(p_id);
+		return;
+	}
+	const int index = p_id - NODE_CREATE_ID_BASE;
+	ERR_FAIL_INDEX(index, NODE_CREATE_ENTRY_COUNT);
+
+	SceneTreeDock *scene_tree_dock = SceneTreeDock::get_singleton();
+	ERR_FAIL_NULL(scene_tree_dock);
+
+	const NodeCreateEntry &entry = node_create_entries[index];
+	const String property = entry.property[0] != '\0' ? String(entry.property) : String("mesh");
+	scene_tree_dock->create_node_of_type(entry.type, entry.resource, entry.name, property);
 }
 
 void EditorNode::_add_to_main_menu(const String &p_name, PopupMenu *p_menu) {
@@ -8424,6 +8769,7 @@ void EditorNode::_update_main_menu_type() {
 	// Update menu items.
 	bool dark_mode = DisplayServer::get_singleton()->is_dark_mode_supported() && DisplayServer::get_singleton()->is_dark_mode();
 	_build_file_menu(dark_mode);
+	_build_edit_menu(dark_mode);
 	_build_project_menu(dark_mode);
 	_build_settings_menu(dark_mode);
 	_build_help_menu(dark_mode);
@@ -9317,19 +9663,35 @@ EditorNode::EditorNode() {
 	file_menu = memnew(PopupMenu);
 	file_menu->connect(SceneStringName(id_pressed), callable_mp(this, &EditorNode::_menu_option));
 	file_menu->connect("about_to_popup", callable_mp(this, &EditorNode::_update_file_menu_opened));
-	_add_to_main_menu(TTRC("Scene"), file_menu);
+	_add_to_main_menu(TTRC("File"), file_menu);
 
+	edit_menu = memnew(PopupMenu);
+	edit_menu->connect(SceneStringName(id_pressed), callable_mp(this, &EditorNode::_menu_option));
+	_add_to_main_menu(TTRC("Edit"), edit_menu);
+
+	// "Assets" menu (this was the "Project" menu).
 	project_menu = memnew(PopupMenu);
 	project_menu->connect(SceneStringName(id_pressed), callable_mp(this, &EditorNode::_menu_option));
-	_add_to_main_menu(TTRC("Project"), project_menu);
+	_add_to_main_menu(TTRC("Assets"), project_menu);
 
-	debug_menu = memnew(PopupMenu);
+	gameobject_menu = memnew(PopupMenu);
+	gameobject_menu->connect(SceneStringName(id_pressed), callable_mp(this, &EditorNode::_node_create_menu_option));
+	_build_node_create_menu(gameobject_menu, "GameObject");
+	_add_to_main_menu(TTRC("GameObject"), gameobject_menu);
+
+	component_menu = memnew(PopupMenu);
+	component_menu->connect(SceneStringName(id_pressed), callable_mp(this, &EditorNode::_node_create_menu_option));
+	_build_node_create_menu(component_menu, "Component");
+	_add_to_main_menu(TTRC("Component"), component_menu);
+
 	// Options are added and handled by DebuggerEditorPlugin, do not rebuild.
-	_add_to_main_menu(TTRC("Debug"), debug_menu);
+	// It is not a top-level menu: it is shown as "Window > Analysis" (see _build_settings_menu()).
+	debug_menu = memnew(PopupMenu);
 
+	// "Window" menu (this was the "Editor" menu).
 	settings_menu = memnew(PopupMenu);
 	settings_menu->connect(SceneStringName(id_pressed), callable_mp(this, &EditorNode::_menu_option));
-	_add_to_main_menu(TTRC("Editor"), settings_menu);
+	_add_to_main_menu(TTRC("Window"), settings_menu);
 
 	help_menu = memnew(PopupMenu);
 	help_menu->connect(SceneStringName(id_pressed), callable_mp(this, &EditorNode::_menu_option));
@@ -9370,6 +9732,18 @@ EditorNode::EditorNode() {
 	title_bar->add_child(right_menu_hb);
 
 	title_bar->move_child(editor_main_screen->get_internal_container(), left_spacer->get_index());
+
+	// Unity-style title bar: the Scene / Game / Script tabs stay on the left next to the menus,
+	// and the Play / Pause / Stop buttons are centered between the two spacers.
+	{
+		Control *main_screen_container = editor_main_screen->get_internal_container();
+		const int container_index = main_screen_container->get_index();
+		const int left_spacer_index = left_spacer->get_index();
+		// Put the left spacer right after the main screen tabs.
+		title_bar->move_child(left_spacer, left_spacer_index < container_index ? container_index : container_index + 1);
+		// Put the run bar right before the right spacer (it was added after it).
+		title_bar->move_child(project_run_bar, right_spacer->get_index());
+	}
 
 	renderer = memnew(OptionButton);
 	renderer->set_flat(true);
@@ -9874,23 +10248,23 @@ EditorNode::EditorNode() {
 
 	default_layout.instantiate();
 	const String docks_section = "docks";
+	// Unity-style default layout:
+	//   left:   Hierarchy (+ Undo History)
+	//   center: Scene 3D / Scene 2D / Game / Script / Asset Store
+	//   right:  Inspector (+ Import Settings, Events, Tags)
+	//   bottom: Project, Console (and the other bottom panels, closed by default)
 	{
 		const String scene_key = SceneTreeDock::get_singleton()->get_effective_layout_key();
-		const String import_key = ImportDock::get_singleton()->get_effective_layout_key();
-		default_layout->set_value(docks_section, DockTabContainer::get_config_key(EditorDock::DOCK_SLOT_LEFT_UR), vformat("%s,%s", scene_key, import_key));
+		const String history_key = history_dock->get_effective_layout_key();
+		default_layout->set_value(docks_section, DockTabContainer::get_config_key(EditorDock::DOCK_SLOT_LEFT_UR), vformat("%s,%s", scene_key, history_key));
 		default_layout->set_value(docks_section, DockTabContainer::get_config_key(EditorDock::DOCK_SLOT_LEFT_UR) + "_selected_tab_idx", 0);
 	}
 	{
-		const String filesystem_key = filesystem_dock->get_effective_layout_key();
-		const String history_key = history_dock->get_effective_layout_key();
-		default_layout->set_value(docks_section, DockTabContainer::get_config_key(EditorDock::DOCK_SLOT_LEFT_BR), vformat("%s,%s", filesystem_key, history_key));
-		default_layout->set_value(docks_section, DockTabContainer::get_config_key(EditorDock::DOCK_SLOT_LEFT_BR) + "_selected_tab_idx", 0);
-	}
-	{
 		const String inspector_key = InspectorDock::get_singleton()->get_effective_layout_key();
+		const String import_key = ImportDock::get_singleton()->get_effective_layout_key();
 		const String signals_key = SignalsDock::get_singleton()->get_effective_layout_key();
 		const String groups_key = GroupsDock::get_singleton()->get_effective_layout_key();
-		default_layout->set_value(docks_section, DockTabContainer::get_config_key(EditorDock::DOCK_SLOT_RIGHT_UL), vformat("%s,%s,%s", inspector_key, signals_key, groups_key));
+		default_layout->set_value(docks_section, DockTabContainer::get_config_key(EditorDock::DOCK_SLOT_RIGHT_UL), vformat("%s,%s,%s,%s", inspector_key, import_key, signals_key, groups_key));
 		default_layout->set_value(docks_section, DockTabContainer::get_config_key(EditorDock::DOCK_SLOT_RIGHT_UL) + "_selected_tab_idx", 0);
 	}
 	{
@@ -9905,7 +10279,8 @@ EditorNode::EditorNode() {
 		if (AssetLibraryEditorPlugin::get_library()) {
 			asset_lib_key = AssetLibraryEditorPlugin::get_library()->get_effective_layout_key();
 		}
-		default_layout->set_value(docks_section, DockTabContainer::get_config_key(EditorDock::DOCK_SLOT_MAIN_SCREEN), vformat("%s,%s,%s,%s,%s", _2d_key, _3d_key, script_key, game_key, asset_lib_key));
+		// Unity order: Scene, Game, then the rest.
+		default_layout->set_value(docks_section, DockTabContainer::get_config_key(EditorDock::DOCK_SLOT_MAIN_SCREEN), vformat("%s,%s,%s,%s,%s", _3d_key, _2d_key, game_key, script_key, asset_lib_key));
 	}
 
 	int hsplits[] = { 0, dock_hsize, -dock_hsize, 0 };
@@ -9922,7 +10297,8 @@ EditorNode::EditorNode() {
 		const String shader_key = ShaderEditorPlugin::get_singleton()->get_shader_dock()->get_effective_layout_key();
 
 		Dictionary offsets;
-		offsets[output_key] = -270;
+		offsets[filesystem_dock->get_effective_layout_key()] = -270; // Project window.
+		offsets[output_key] = -270; // Console window.
 		offsets[audio_key] = -450;
 		offsets[shader_key] = -348;
 		default_layout->set_value(EDITOR_NODE_CONFIG_SECTION, "bottom_panel_offsets", offsets);

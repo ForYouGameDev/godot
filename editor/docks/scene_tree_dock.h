@@ -183,6 +183,7 @@ class SceneTreeDock : public EditorDock {
 
 	void _create();
 	Node *_do_create(Node *p_parent);
+	Node *_do_create_with_node(Node *p_parent, Node *p_child);
 	Node *_do_create_multi(Ref<MultiNodeEdit> p_parent);
 	void _post_do_create(Node *p_child);
 	void _post_do_create_multi(Ref<MultiNodeEdit> p_child);
@@ -379,6 +380,23 @@ public:
 
 	void attach_script_to_selected(bool p_extend);
 	void open_script_dialog(Node *p_for_node, bool p_extend);
+
+	// Used by the GameObject / Component main menus (Unity-style layout).
+	// Creates a node of the given class under the selected node (or as the scene root when the scene is empty).
+	// An optional resource class is instantiated and assigned to p_resource_property (e.g. a BoxMesh to "mesh"
+	// for the Cube primitive, or a BoxShape3D to "shape" for a Box Collider), and an optional name overrides
+	// the default node name.
+	Node *create_node_of_type(const String &p_type, const String &p_resource_type = String(), const String &p_name = String(), const String &p_resource_property = "mesh");
+	void open_create_node_dialog() { _tool_selected(TOOL_NEW); }
+	void open_instantiate_prefab_dialog() { _tool_selected(TOOL_INSTANTIATE); }
+	void duplicate_selected() { _tool_selected(TOOL_DUPLICATE); }
+	void delete_selected() { _tool_selected(TOOL_ERASE); }
+	void rename_selected() { _tool_selected(TOOL_RENAME); }
+	void reparent_selected() { _tool_selected(TOOL_REPARENT); }
+	void move_selected_up() { _tool_selected(TOOL_MOVE_UP); }
+	void move_selected_down() { _tool_selected(TOOL_MOVE_DOWN); }
+	void make_selected_scene_root() { _tool_selected(TOOL_MAKE_ROOT); }
+	void save_selected_as_prefab() { _tool_selected(TOOL_NEW_SCENE_FROM); }
 
 	void attach_shader_to_selected(int p_preferred_mode = -1);
 	void open_shader_dialog(const Ref<ShaderMaterial> &p_for_material, int p_preferred_mode = -1);
