@@ -9826,7 +9826,7 @@ EditorNode::EditorNode() {
 	filesystem_dock->connect("instantiate", callable_mp(this, &EditorNode::_instantiate_request));
 	filesystem_dock->connect("display_mode_changed", callable_mp(this, &EditorNode::_save_editor_layout));
 	get_project_settings()->connect_filesystem_dock_signals(filesystem_dock);
-	editor_dock_manager->add_dock(filesystem_dock);
+	// The Project window lives in the bottom panel (Unity-style), so it is added below, once the bottom panel slot is registered.
 
 	memnew(InspectorDock(editor_data));
 	editor_dock_manager->add_dock(InspectorDock::get_singleton());
@@ -9852,6 +9852,8 @@ EditorNode::EditorNode() {
 	editor_dock_manager->register_dock_slot(bottom_panel);
 	center_split->add_child(bottom_panel);
 	center_split->set_dragger_visibility(SplitContainer::DRAGGER_HIDDEN);
+
+	editor_dock_manager->add_dock(filesystem_dock);
 
 	log = memnew(EditorLog);
 	editor_dock_manager->add_dock(log);
