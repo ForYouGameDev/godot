@@ -11,6 +11,10 @@
 
 /addons/                                      @ForYouGameDev
 
+# Unity-style fork documents
+
+/unity_fork/                                  @ForYouGameDev
+
 # Core
 
 /core/                                        @godotengine/core
