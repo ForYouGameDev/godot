@@ -657,6 +657,18 @@ void SceneTreeDock::open_add_component_dialog() {
 	_tool_selected(TOOL_NEW);
 }
 
+void SceneTreeDock::remove_selected_component() {
+	_tool_selected(TOOL_ERASE);
+}
+
+void SceneTreeDock::move_selected_component_up() {
+	_tool_selected(TOOL_MOVE_UP);
+}
+
+void SceneTreeDock::move_selected_component_down() {
+	_tool_selected(TOOL_MOVE_DOWN);
+}
+
 void SceneTreeDock::_tool_selected(int p_tool, bool p_confirm_override) {
 	current_option = p_tool;
 

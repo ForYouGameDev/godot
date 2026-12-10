@@ -348,6 +348,11 @@ public:
 	// Opens the node creation dialog. Used by the Inspector's "Add Component" button.
 	void open_add_component_dialog();
 
+	// Unity-style component actions, applied to the currently selected node.
+	void remove_selected_component();
+	void move_selected_component_up();
+	void move_selected_component_down();
+
 protected:
 	void _notification(int p_what);
 	static void _bind_methods();

@@ -22,7 +22,11 @@ test has been run and recorded.
 | Registry | Central naming registry | planned | Phase 1 |
 | Play mode | Tint, Maximize/Focus/Mute on Play | planned | Mute exists in Game view; the rest is missing |
 | Inspector | "Add Component" button at the bottom of the Inspector | implemented | Opens the Add Child Node dialog (search included); a component is a node here |
-| Inspector | Component headers with enable checkbox, reset and context menu | planned | |
+| Inspector | Component context menu: Reset, Copy Component, Paste Component Values | implemented | Right-click on a category header; Reset restores defaults with undo/redo |
+| Inspector | Component menu: Enabled, Move Up, Move Down, Remove Component | implemented | Only on the category of the node's own class, and only when that single node is selected. Enabled toggles `visible` (2D/3D) or `process_mode`. Not a header checkbox yet |
+| Inspector | Enable checkbox drawn in the component header | planned | |
+| Inspector | Object header: name, Active checkbox, Tag (groups), Layer | planned | |
+| Inspector | Lock (pin), Debug mode | planned | |
 | Naming | Unity names for node classes in the creation dialog, scene tree and inspector header | planned | Display-only map, class names stay unchanged |
 | Prefabs | Prefab Mode, overrides, variants | planned | Godot instanced scenes only |
 | C# | .NET-enabled editor build on Windows/macOS | planned | Linux CI only today |

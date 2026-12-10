@@ -40,6 +40,7 @@
 #include "editor/debugger/editor_debugger_node.h"
 #include "editor/doc/doc_tools.h"
 #include "editor/docks/inspector_dock.h"
+#include "editor/docks/scene_tree_dock.h"
 #include "editor/editor_interface.h"
 #include "editor/editor_node.h"
 #include "editor/editor_string_names.h"
@@ -2128,6 +2129,74 @@ void EditorInspectorCategory::_handle_menu_option(int p_option) {
 			ur->commit_action();
 		} break;
 
+		case MENU_RESET: {
+			// Unity-style component "Reset": every property of this category returns to its default value.
+			Vector<Pair<EditorProperty *, Variant>> to_reset;
+			for (EditorProperty *property : category_properties) {
+				if (property->is_read_only()) {
+					continue;
+				}
+				Object *edited_object = property->get_edited_object();
+				const StringName &property_name = property->get_edited_property();
+				if (!edited_object || !EditorPropertyRevert::can_property_revert(edited_object, property_name)) {
+					continue;
+				}
+				bool is_valid_revert = false;
+				const Variant revert_value = EditorPropertyRevert::get_property_revert_value(edited_object, property_name, &is_valid_revert);
+				if (is_valid_revert) {
+					to_reset.push_back(Pair<EditorProperty *, Variant>(property, revert_value));
+				}
+			}
+			if (to_reset.is_empty()) {
+				break;
+			}
+
+			EditorUndoRedoManager *ur = EditorUndoRedoManager::get_singleton();
+			ur->create_action(TTR("Reset category properties"));
+			for (const Pair<EditorProperty *, Variant> &entry : to_reset) {
+				EditorProperty *property = entry.first;
+				ur->add_do_property(property->get_edited_object(), property->get_edited_property(), entry.second);
+				ur->add_undo_property(property->get_edited_object(), property->get_edited_property(), property->get_edited_property_value());
+			}
+			ur->commit_action();
+		} break;
+
+		case MENU_TOGGLE_ENABLED: {
+			Node *node = _get_component_node();
+			if (!node) {
+				break;
+			}
+			const bool enabled = _is_component_enabled(node);
+			EditorUndoRedoManager *ur = EditorUndoRedoManager::get_singleton();
+			ur->create_action(enabled ? TTR("Disable component") : TTR("Enable component"));
+			if (Object::cast_to<CanvasItem>(node) || Object::cast_to<Node3D>(node)) {
+				ur->add_do_property(node, "visible", !enabled);
+				ur->add_undo_property(node, "visible", enabled);
+			} else {
+				ur->add_do_property(node, "process_mode", enabled ? Node::PROCESS_MODE_DISABLED : Node::PROCESS_MODE_INHERIT);
+				ur->add_undo_property(node, "process_mode", node->get_process_mode());
+			}
+			ur->commit_action();
+		} break;
+
+		case MENU_REMOVE_COMPONENT: {
+			if (SceneTreeDock::get_singleton() && _get_component_node()) {
+				SceneTreeDock::get_singleton()->remove_selected_component();
+			}
+		} break;
+
+		case MENU_MOVE_UP: {
+			if (SceneTreeDock::get_singleton() && _get_component_node()) {
+				SceneTreeDock::get_singleton()->move_selected_component_up();
+			}
+		} break;
+
+		case MENU_MOVE_DOWN: {
+			if (SceneTreeDock::get_singleton() && _get_component_node()) {
+				SceneTreeDock::get_singleton()->move_selected_component_down();
+			}
+		} break;
+
 		case MENU_OPEN_DOCS: {
 			ScriptEditor::get_singleton()->goto_help("class:" + doc_class_name);
 			ScriptEditor::get_singleton()->focus_editor();
@@ -2139,6 +2208,33 @@ void EditorInspectorCategory::_handle_menu_option(int p_option) {
 	}
 }
 
+Node *EditorInspectorCategory::_get_component_node() const {
+	// The category of the node's own class acts as the "component" of the selected object.
+	if (is_favorite || category_properties.is_empty() || !category_properties[0]) {
+		return nullptr;
+	}
+	Node *node = Object::cast_to<Node>(category_properties[0]->get_edited_object());
+	if (!node || !node->is_inside_tree() || node->get_class() != String(info.name)) {
+		return nullptr;
+	}
+	// Scene tree actions work on the selection, so only offer them if this node is the one selected node.
+	EditorSelection *selection = EditorNode::get_singleton()->get_editor_selection();
+	if (!selection || !selection->is_selected(node) || selection->get_selected_nodes().size() != 1) {
+		return nullptr;
+	}
+	return node;
+}
+
+bool EditorInspectorCategory::_is_component_enabled(Node *p_node) const {
+	if (CanvasItem *canvas_item = Object::cast_to<CanvasItem>(p_node)) {
+		return canvas_item->is_visible();
+	}
+	if (Node3D *node_3d = Object::cast_to<Node3D>(p_node)) {
+		return node_3d->is_visible();
+	}
+	return p_node->get_process_mode() != Node::PROCESS_MODE_DISABLED;
+}
+
 void EditorInspectorCategory::_popup_context_menu(const Point2i &p_position) {
 	if (menu == nullptr) {
 		menu = memnew(PopupMenu);
@@ -2146,12 +2242,25 @@ void EditorInspectorCategory::_popup_context_menu(const Point2i &p_position) {
 		if (is_favorite) {
 			menu->add_item(TTRC("Unfavorite All"), MENU_UNFAVORITE_ALL);
 		} else {
-			menu->add_icon_item(theme_cache.icon_copy, TTRC("Copy Category Values"), MENU_COPY_VALUE);
-			menu->add_icon_item(theme_cache.icon_paste, TTRC("Paste Category Values"), MENU_PASTE_VALUE);
+			menu->add_item(TTRC("Reset"), MENU_RESET);
+			menu->add_separator();
+			menu->add_icon_item(theme_cache.icon_copy, TTRC("Copy Component"), MENU_COPY_VALUE);
+			menu->add_icon_item(theme_cache.icon_paste, TTRC("Paste Component Values"), MENU_PASTE_VALUE);
 
 			if (!doc_class_name.is_empty()) {
 				menu->add_item(TTRC("Open Documentation"), MENU_OPEN_DOCS);
 				menu->set_item_disabled(-1, !EditorHelp::get_doc_data()->class_list.has(doc_class_name));
+			}
+
+			// Offer the node actions on the node's own class category. Availability is refreshed on every popup.
+			Node *own_node = category_properties.is_empty() ? nullptr : Object::cast_to<Node>(category_properties[0]->get_edited_object());
+			if (own_node && own_node->get_class() == String(info.name)) {
+				menu->add_separator();
+				menu->add_check_item(TTRC("Enabled"), MENU_TOGGLE_ENABLED);
+				menu->add_item(TTRC("Move Up"), MENU_MOVE_UP);
+				menu->add_item(TTRC("Move Down"), MENU_MOVE_DOWN);
+				menu->add_separator();
+				menu->add_item(TTRC("Remove Component"), MENU_REMOVE_COMPONENT);
 			}
 		}
 
@@ -2160,7 +2269,19 @@ void EditorInspectorCategory::_popup_context_menu(const Point2i &p_position) {
 	}
 
 	if (!is_favorite) {
-		menu->set_item_disabled(MENU_PASTE_VALUE, EditorInspector::get_property_clipboard_type() != EditorInspector::PropertyClipboard::Type::CATEGORY);
+		Node *component_node = _get_component_node();
+		const int component_menu_ids[] = { MENU_TOGGLE_ENABLED, MENU_MOVE_UP, MENU_MOVE_DOWN, MENU_REMOVE_COMPONENT };
+		for (const int id : component_menu_ids) {
+			const int item_index = menu->get_item_index(id);
+			if (item_index >= 0) {
+				menu->set_item_disabled(item_index, !component_node);
+			}
+		}
+		const int enabled_index = menu->get_item_index(MENU_TOGGLE_ENABLED);
+		if (enabled_index >= 0) {
+			menu->set_item_checked(enabled_index, component_node && _is_component_enabled(component_node));
+		}
+		menu->set_item_disabled(menu->get_item_index(MENU_PASTE_VALUE), EditorInspector::get_property_clipboard_type() != EditorInspector::PropertyClipboard::Type::CATEGORY);
 	}
 
 	if (menu_icon_dirty) {
@@ -5748,35 +5869,14 @@ void EditorInspector::_edit_set(const String &p_name, const Variant &p_value, bo
 	// Check if we are setting a built-in resource from another scene.
 	Resource *res = Object::cast_to<Resource>(new_value.get_validated_object());
 	if (res && res->is_built_in()) {
-		String src_domain = res->get_path().get_slice("::", 0);
-		String owner_path;
-		bool should_duplicate = false;
-		Node *edited_node = Object::cast_to<Node>(get_edited_object());
-		Ref<Resource> edited_res = Object::cast_to<Resource>(get_edited_object());
-		if (edited_node) {
-			if (edited_node->is_part_of_edited_scene()) {
-				Node *edited_scene = EditorNode::get_singleton()->get_edited_scene();
-				owner_path = edited_scene ? edited_scene->get_scene_file_path() : "";
-			} else {
-				do {
-					owner_path = edited_node->get_scene_file_path();
-					edited_node = edited_node->get_owner();
-				} while (owner_path.is_empty() && edited_node != nullptr);
-			}
-			should_duplicate = owner_path != src_domain;
-		} else if (edited_res.is_valid()) {
-			owner_path = edited_res->get_path().get_slice("::", 0);
-			should_duplicate = owner_path != src_domain;
-		} else {
-			// Edited object is RefCounted or Object. We can't know it's scope so we always duplicate.
-			should_duplicate = true;
-		}
-
-		if (should_duplicate) {
+		String src_scene = res->get_path().get_slice("::", 0);
+		Node *edited_scene = EditorNode::get_singleton()->get_edited_scene();
+		String current_scene_path = edited_scene ? edited_scene->get_scene_file_path() : "";
+		if (src_scene != current_scene_path) {
 			Resource *revert_res = Object::cast_to<Resource>(EditorPropertyRevert::get_property_revert_value(object, p_name, nullptr).get_validated_object());
 			if (res != revert_res) { // Only duplicate the resource if the new value is different from the default.
 				Ref<Resource> duplicated_res = res->duplicate();
-				EditorNode::setup_built_in_resource(duplicated_res, owner_path);
+				EditorNode::setup_built_in_resource(duplicated_res, current_scene_path);
 				new_value = duplicated_res;
 			}
 		}

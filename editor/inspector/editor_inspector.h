@@ -399,6 +399,11 @@ class EditorInspectorCategory : public Control {
 		MENU_PASTE_VALUE,
 		MENU_OPEN_DOCS,
 		MENU_UNFAVORITE_ALL,
+		MENU_RESET,
+		MENU_TOGGLE_ENABLED,
+		MENU_REMOVE_COMPONENT,
+		MENU_MOVE_UP,
+		MENU_MOVE_DOWN,
 	};
 
 	struct ThemeCache {
@@ -438,6 +443,8 @@ class EditorInspectorCategory : public Control {
 	void _popup_context_menu(const Point2i &p_position);
 	void _update_icon();
 	void _theme_changed();
+	Node *_get_component_node() const;
+	bool _is_component_enabled(Node *p_node) const;
 
 protected:
 	static void _bind_methods();
