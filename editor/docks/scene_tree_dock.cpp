@@ -653,6 +653,10 @@ bool SceneTreeDock::_track_inherit(const String &p_target_scene_path, Node *p_de
 	return result;
 }
 
+void SceneTreeDock::open_add_component_dialog() {
+	_tool_selected(TOOL_NEW);
+}
+
 void SceneTreeDock::_tool_selected(int p_tool, bool p_confirm_override) {
 	current_option = p_tool;
 

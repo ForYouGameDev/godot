@@ -119,6 +119,7 @@ class InspectorDock : public EditorDock {
 	Ref<Resource> _get_current_resource() const;
 
 	void _info_pressed();
+	void _add_component_pressed();
 	void _resource_created();
 	void _resource_selected(const Ref<Resource> &p_res, const String &p_property);
 	void _files_moved(const String &p_old_file, const String &p_new_file);

@@ -21,7 +21,9 @@ test has been run and recorded.
 | Toggle | Unity Workflow ON/OFF | planned | Phase 1 |
 | Registry | Central naming registry | planned | Phase 1 |
 | Play mode | Tint, Maximize/Focus/Mute on Play | planned | Mute exists in Game view; the rest is missing |
-| Inspector | Add Component search, component headers | planned | |
+| Inspector | "Add Component" button at the bottom of the Inspector | implemented | Opens the Add Child Node dialog (search included); a component is a node here |
+| Inspector | Component headers with enable checkbox, reset and context menu | planned | |
+| Naming | Unity names for node classes in the creation dialog, scene tree and inspector header | planned | Display-only map, class names stay unchanged |
 | Prefabs | Prefab Mode, overrides, variants | planned | Godot instanced scenes only |
 | C# | .NET-enabled editor build on Windows/macOS | planned | Linux CI only today |
 | Physics | Jolt-based Unity-style settings and naming | planned | |

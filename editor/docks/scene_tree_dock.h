@@ -345,6 +345,9 @@ private:
 public:
 	static SceneTreeDock *get_singleton() { return singleton; }
 
+	// Opens the node creation dialog. Used by the Inspector's "Add Component" button.
+	void open_add_component_dialog();
+
 protected:
 	void _notification(int p_what);
 	static void _bind_methods();

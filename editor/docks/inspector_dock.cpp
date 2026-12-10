@@ -36,6 +36,7 @@
 #include "editor/debugger/editor_debugger_inspector.h"
 #include "editor/debugger/editor_debugger_node.h"
 #include "editor/docks/filesystem_dock.h"
+#include "editor/docks/scene_tree_dock.h"
 #include "editor/editor_main_screen.h"
 #include "editor/editor_node.h"
 #include "editor/editor_string_names.h"
@@ -897,9 +898,24 @@ InspectorDock::InspectorDock(EditorData &p_editor_data) {
 	mc->add_child(inspector);
 	inspector->connect("resource_selected", callable_mp(this, &InspectorDock::_resource_selected));
 
+	// Unity-style "Add Component" button below the properties. A component is a node here,
+	// so this opens the same dialog as "Add Child Node".
+	Button *add_component_button = memnew(Button);
+	add_component_button->set_text(TTRC("Add Component"));
+	add_component_button->set_tooltip_text(TTRC("Add a new component (node) to the selected object."));
+	add_component_button->set_custom_minimum_size(Size2(0, 28 * EDSCALE));
+	main_vb->add_child(add_component_button);
+	add_component_button->connect(SceneStringName(pressed), callable_mp(this, &InspectorDock::_add_component_pressed));
+
 	FileSystemDock::get_singleton()->connect("files_moved", callable_mp(this, &InspectorDock::_files_moved));
 
 	set_process_shortcut_input(true);
+}
+
+void InspectorDock::_add_component_pressed() {
+	if (SceneTreeDock::get_singleton()) {
+		SceneTreeDock::get_singleton()->open_add_component_dialog();
+	}
 }
 
 InspectorDock::~InspectorDock() {
