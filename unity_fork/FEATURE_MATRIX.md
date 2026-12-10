@@ -1,0 +1,30 @@
+# Feature matrix
+
+Status values: planned / implemented / compiled / runtime-tested / regression-tested.
+"compiled" means the owner's CI built it. Nothing is runtime-tested until the baseline
+test has been run and recorded.
+
+| Area | Feature | Status | Notes |
+|---|---|---|---|
+| Menus | File, Edit, Assets, GameObject, Component, Window, Help | compiled | First build launched the Project Manager; the editor crashed before the fix |
+| Menus | GameObject and Component creation (115 entries) | compiled | Table in `editor_node.cpp` |
+| Windows | Hierarchy, Project, Console, Import Settings, Events, Tags, Undo History, Animator, Audio Mixer, Profiler, Scene 2D/3D | compiled | Legacy names resolved in `editor_interface.cpp` |
+| Layout | Unity-style default layout | implemented | Crash fix not yet confirmed by a launch |
+| Shortcuts | Q/W/E/R/T/Y/X/G tool keys | implemented | Syntax-checked only |
+| Theme | "Unity Dark" color preset | implemented | Colors are approximations, review in the editor |
+| 3D view | Scene view navigation defaults to the Maya scheme (Alt+LMB orbit) | implemented | Closest built-in scheme to Unity; users can switch back in Editor Settings |
+| Play mode | Play Mode Tint (`run/play_mode_tint`) | implemented | Tints the editor UI while the project runs; restored on stop |
+| Project | New scenes default to `Assets/Scenes`, new scripts to `Assets/Scripts` | implemented | Only when those folders exist |
+| Project | `Assets/` folder template for new projects | implemented | Created in `project_dialog.cpp` |
+| Build | `optimized_builds.yml` | implemented | Not yet run |
+| Addon | `addons/unity_layout` (GDScript, per project) | implemented | Never run in Godot |
+| Toggle | Unity Workflow ON/OFF | planned | Phase 1 |
+| Registry | Central naming registry | planned | Phase 1 |
+| Play mode | Tint, Maximize/Focus/Mute on Play | planned | Mute exists in Game view; the rest is missing |
+| Inspector | Add Component search, component headers | planned | |
+| Prefabs | Prefab Mode, overrides, variants | planned | Godot instanced scenes only |
+| C# | .NET-enabled editor build on Windows/macOS | planned | Linux CI only today |
+| Physics | Jolt-based Unity-style settings and naming | planned | |
+| Physics | PhysX backend | planned | Separate branch and module |
+| Rendering | Rendering profiles | planned | |
+| Shaders | ShaderLab-style authoring | planned | |

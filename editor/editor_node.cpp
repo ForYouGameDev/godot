@@ -3653,7 +3653,12 @@ void EditorNode::_menu_option_confirm(int p_option, bool p_confirmed) {
 			} else if (extensions.size()) {
 				String root_name = scene->get_name();
 				root_name = EditorNode::adjust_scene_name_casing(root_name);
-				file->set_current_path(root_name + "." + extensions.front()->get().to_lower());
+				const String scene_file_name = root_name + "." + extensions.front()->get().to_lower();
+				if (DirAccess::dir_exists_absolute("res://Assets/Scenes")) {
+					file->set_current_path("res://Assets/Scenes/" + scene_file_name);
+				} else {
+					file->set_current_path(scene_file_name);
+				}
 			}
 			file->set_title(TTR("Save Scene As..."));
 			file->popup_file_dialog();
@@ -5768,6 +5773,11 @@ void EditorNode::_quick_opened(const String &p_file_path) {
 }
 
 void EditorNode::_project_run_started() {
+	// Play Mode Tint: the editor UI is tinted while the project is running.
+	if (main_vbox) {
+		main_vbox->set_modulate(EDITOR_GET("run/play_mode_tint"));
+	}
+
 	if (bool(EDITOR_GET("run/output/always_clear_output_on_play"))) {
 		log->clear();
 	}
@@ -5781,6 +5791,10 @@ void EditorNode::_project_run_started() {
 }
 
 void EditorNode::_project_run_stopped() {
+	if (main_vbox) {
+		main_vbox->set_modulate(Color(1, 1, 1));
+	}
+
 	int action_on_stop = EDITOR_GET("run/bottom_panel/action_on_stop");
 	if (action_on_stop == ACTION_ON_STOP_CLOSE_BUTTOM_PANEL) {
 		bottom_panel->hide_bottom_panel();

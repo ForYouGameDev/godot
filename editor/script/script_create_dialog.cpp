@@ -31,6 +31,7 @@
 #include "script_create_dialog.h"
 
 #include "core/config/project_settings.h"
+#include "core/io/dir_access.h"
 #include "core/io/file_access.h"
 #include "core/io/resource_loader.h"
 #include "core/io/resource_saver.h"
@@ -200,7 +201,12 @@ void ScriptCreateDialog::config(const String &p_base_name, const String &p_base_
 	parent_name->deselect();
 	built_in_name->set_text("");
 
-	file_path->set_text(p_base_path);
+	String base_path = p_base_path;
+	if (base_path.begins_with("res://") && base_path.get_base_dir() == "res://" && DirAccess::dir_exists_absolute("res://Assets/Scripts")) {
+		// Unity-style project structure: scripts live in "Assets/Scripts".
+		base_path = "res://Assets/Scripts/" + base_path.get_file();
+	}
+	file_path->set_text(base_path);
 	file_path->deselect();
 
 	built_in_enabled = p_built_in_enabled;
